@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Forensik OSINT — ARUS WORLD / $ARUS · CGN-2026-ARUS-001</title>
+<meta name="description" content="Laporan forensik OSINT berstandar industri: ARUS WORLD / $ARUS — klaim, kontrak, likuiditas, transaksi, leadership, aktor.">
+<style>
+:root{
+ --ink:#12241d; --deep:#04140e; --em:#0c6b52; --neon:#18e299; --line:#d7e5de; --soft:#f2f8f5;
+ --warn:#c98a00; --bad:#a22b2b; --paper:#fff; --bg:#e8efea;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:radial-gradient(1200px 600px at 92% -8%, #d6efe5 0%, transparent 60%), radial-gradient(900px 520px at -8% 30%, #e6f3ed 0%, transparent 55%), var(--bg);
+ font-family:"Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;color:var(--ink);font-size:15px;line-height:1.62}
+h1,h2,h3,h4{font-family:"Segoe UI Semibold","Segoe UI",Arial,sans-serif;margin:0}
+a{color:#0b6b52}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.86em;background:#eef5f1;color:#0b4d3b;padding:1px 5px;border-radius:4px;word-break:break-all}
+.progress{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#18e299,#7ef2c8);z-index:120;transition:width .1s linear}
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:18px;padding:11px 22px;background:rgba(4,20,14,.94);
+ color:#dff7ec;backdrop-filter:blur(10px);border-bottom:1px solid rgba(24,226,153,.25)}
+.topbar .brand{display:flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;white-space:nowrap}
+.topbar .brand em{font-style:normal;color:#9fe9c9;letter-spacing:.4px;text-transform:none;font-size:12px}
+.topbar .dot{width:9px;height:9px;border-radius:50%;background:var(--neon);box-shadow:0 0 14px var(--neon)}
+.topbar .spacer{flex:1}
+.topbar .badge{font-size:10.5px;letter-spacing:1.2px;font-weight:700;color:#ffd9d9;border:1px solid #ff9d9d;border-radius:999px;padding:5px 11px;background:rgba(180,40,40,.25)}
+.topbar button{cursor:pointer;border:1px solid rgba(24,226,153,.45);background:rgba(24,226,153,.12);color:#dff7ec;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:600}
+.topbar button:hover{background:rgba(24,226,153,.24)}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:26px;max-width:1560px;margin:24px auto 60px;padding:0 24px;align-items:start}
+.side{position:sticky;top:62px;max-height:calc(100vh - 84px);overflow:auto;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:18px;padding:14px 12px;box-shadow:0 18px 40px -34px rgba(6,35,26,.45)}
+.side .hd{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#5d7a6e;padding:4px 8px 10px;font-weight:700}
+.side a{display:flex;gap:9px;align-items:baseline;padding:6px 8px;border-radius:9px;color:#22443a;font-size:12.4px;line-height:1.35;text-decoration:none;border:1px solid transparent}
+.side a .n{flex:0 0 24px;height:21px;border-radius:6px;background:#e8f3ee;color:#0c6b52;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.side a:hover{background:#f0f8f4;border-color:#dcece4}
+.side a.on{background:#e9fbf3;border-color:#b9ead3}
+.side a.on .n{background:#0c6b52;color:#eafff6}
+.doc{background:var(--paper);border-radius:22px;padding:44px 54px 58px;box-shadow:0 40px 90px -50px rgba(6,35,26,.55);border:1px solid #e2ece7;min-width:0}
+/* cover */
+.cover{position:relative;overflow:hidden;border-radius:18px;margin:0 0 40px;color:#eafff6;
+ background:radial-gradient(900px 520px at 88% 4%, rgba(24,226,153,.28), transparent 60%), radial-gradient(700px 520px at 4% 100%, rgba(24,226,153,.16), transparent 60%), linear-gradient(160deg,#03130d 0%, #06231a 42%, #04170f 100%)}
+.cover .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);background-size:22px 22px;opacity:.7}
+.cover .inner{position:relative;padding:42px 44px 34px;display:flex;flex-direction:column;min-height:560px}
+.cover .stamp{position:absolute;right:40px;top:36px;width:120px;height:120px;border:2px solid var(--neon);border-radius:50%;display:flex;align-items:center;justify-content:center;transform:rotate(-11deg);color:var(--neon);font-weight:700;font-size:11px;text-align:center;letter-spacing:1px;line-height:1.25}
+.brandline{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:2.2px;color:#9fe9c9;text-transform:uppercase}
+.brandline .dot{width:9px;height:9px;border-radius:50%;background:var(--neon);box-shadow:0 0 18px var(--neon)}
+.eyebrow{margin-top:64px;font-size:12px;letter-spacing:3px;color:#9fe9c9;text-transform:uppercase}
+.cover h1{font-size:clamp(44px,6vw,72px);line-height:.98;letter-spacing:-1px;margin-top:14px;color:#fff;font-weight:700}
+.cover h1 span{color:var(--neon)}
+.cover .sub{margin-top:22px;font-size:16.5px;color:#cfeede;max-width:720px;line-height:1.45}
+.cover .rule{width:120px;height:3px;background:var(--neon);margin:26px 0 0;border-radius:2px}
+.cover .stats{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.cover .stat{border:1px solid rgba(24,226,153,.32);background:rgba(24,226,153,.08);border-radius:10px;padding:11px 14px;min-width:126px;flex:1 1 126px}
+.cover .stat b{display:block;font-size:24px;color:var(--neon);line-height:1.1}
+.cover .stat span{font-size:10px;letter-spacing:.8px;color:#b9dccd;text-transform:uppercase}
+.cover .meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(255,255,255,.14);padding-top:18px;font-size:11.5px;color:#b9dccd}
+.cover .meta b{color:#eafff6;display:block;font-size:12.5px;margin-top:3px}
+/* sections */
+section{scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.sec-num{width:36px;height:36px;border-radius:10px;background:#0c6b52;color:#eafff6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:0 0 36px}
+.sec-head h2{font-size:26px;letter-spacing:-.4px;line-height:1.15}
+.sec-tag{display:inline-block;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:#0c6b52;font-weight:700;background:#e9fbf3;border:1px solid #b9ead3;border-radius:999px;padding:5px 12px;margin-bottom:10px}
+.lede{font-size:15px;color:#33544a;margin:0 0 14px}
+h3{font-size:18px;margin:26px 0 10px;color:#0c6b52;letter-spacing:.1px}
+h4{font-size:15px;margin:18px 0 6px;color:#22443a}
+p{margin:0 0 10px}
+ul{margin:0 0 12px 18px;padding:0}
+li{margin-bottom:5px}
+/* tables */
+table{width:100%;border-collapse:collapse;margin:8px 0 22px;font-size:13.5px}
+th{background:#0c6b52;color:#eafff6;font-size:11px;letter-spacing:.8px;text-transform:uppercase;text-align:left;padding:10px 12px;font-weight:600}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even) td{background:#f7fbf9}
+td.k{color:#4d6a5f;font-weight:600;background:#f2f8f5}
+.small{font-size:12px;color:#6d857a}
+.tnum{font-variant-numeric:tabular-nums}
+/* pills & callouts */
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
+.pill.ok{background:#dff7ec;color:#0a6b4f;border:1px solid #9fe0c6}
+.pill.mid{background:#fff5e0;color:#8a5f00;border:1px solid #f0d391}
+.pill.no{background:#fdeaea;color:#a22b2b;border:1px solid #f1bcbc}
+.callout{border-left:4px solid #0c6b52;background:#f2f8f5;border-radius:0 10px 10px 0;padding:16px 18px;margin:14px 0 20px}
+.callout .t{font-weight:700;color:#0c6b52;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.callout.warn{border-left-color:var(--warn);background:#fff8e8}
+.callout.warn .t{color:#8a5f00}
+.callout.dark{border-left-color:var(--neon);background:#06231a;color:#dff7ec}
+.callout.dark .t{color:var(--neon)}
+/* toc box */
+.toc-list{columns:2;column-gap:36px;font-size:13.5px}
+.toc-list a{display:flex;gap:10px;text-decoration:none;color:#1c3b31;padding:5px 0;break-inside:avoid}
+.toc-list a b{color:#0c6b52;flex:0 0 26px}
+/* timeline */
+.tl{border-left:2px solid var(--line);margin:6px 0 20px 6px;padding-left:18px}
+.tl .ev{position:relative;margin-bottom:12px}
+.tl .ev:before{content:"";position:absolute;left:-25px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--neon);border:2px solid var(--em)}
+.tl .y{font-weight:700;color:var(--em);font-size:13.5px}
+.tl .c{font-size:13.5px;color:#28453b}
+.kpi{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 20px}
+.kpi div{flex:1 1 150px;border:1px solid #cfe3da;border-radius:10px;padding:12px;background:#f8fcfa;text-align:center}
+.kpi b{display:block;font-size:22px;color:var(--em)}
+.kpi span{font-size:10.5px;color:#5d7a6e;text-transform:uppercase;letter-spacing:.5px}
+.imgrow{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 18px}
+.imgrow img{max-height:190px;border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:11px;color:#6d857a;margin-top:4px}
+.sig{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:16px}
+.sig div{border:1px dashed #b9d2c7;border-radius:10px;padding:14px;min-height:96px;font-size:12.5px;color:#5d7a6e}
+.sig b{display:block;color:#12241d;font-size:13.5px;margin-bottom:2px}
+footer.credit{max-width:1560px;margin:0 auto 40px;padding:0 24px;color:#5d7a6e;font-size:12.5px}
+.totop{position:fixed;right:22px;bottom:22px;z-index:70;border:1px solid #b9ead3;background:#fff;color:#0c6b52;border-radius:14px;padding:11px 14px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 18px 30px -18px rgba(6,35,26,.5)}
+@media (max-width:1120px){.layout{grid-template-columns:1fr}.side{position:relative;top:auto;max-height:none;display:flex;flex-wrap:wrap;gap:6px}.side .hd{width:100%}.side a{flex:0 0 auto}.side a .t{display:none}.doc{padding:26px 20px 40px}.toc-list{columns:1}}
+@media (max-width:640px){.sec-head h2{font-size:21px}.topbar .brand em{display:none}table{display:block;overflow-x:auto}}
+@page{size:A4;margin:16mm 13mm 15mm;@bottom-left{content:"CYBER GUARD NUSANTARA · CGN-2026-ARUS-001 · Laporan Forensik ARUS WORLD";font-size:7pt;color:#8aa39a}@bottom-right{content:"Hal. " counter(page) " / " counter(pages);font-size:7.5pt;color:#4a6a5f;font-weight:600}}
+@media print{
+ .topbar,.side,.totop,.progress{display:none !important}
+ body{background:#fff;font-size:9.4pt}
+ .layout{display:block;margin:0;padding:0;max-width:none}
+ .doc{border:0;border-radius:0;box-shadow:none;padding:0}
+ .cover{border-radius:0;margin:0 0 8mm}
+ .cover .inner{min-height:255mm;padding:24mm 18mm 16mm}
+ .cover .eyebrow{margin-top:34mm}
+ h2{page-break-after:avoid}
+ tr,td,th{page-break-inside:avoid}
+ .callout,.tl .ev,.imgrow{page-break-inside:avoid}
+ thead{display:table-header-group}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="pg"></div>
+
+<header class="topbar">
+  <div class="brand"><span class="dot"></span> Cyber Guard Nusantara <em>· CGN-2026-ARUS-001 · Laporan Forensik OSINT</em></div>
+  <div class="spacer"></div>
+  <div class="badge">RISK 67/70 · HIGH</div>
+  <button onclick="window.print()">🖨 Cetak / PDF</button>
+</header>
+
+<div class="layout">
+<aside class="side" id="side">
+  <div class="hd">Daftar isi</div>
+  <a href="#s0"><span class="n">0</span><span class="t">Cover</span></a>
+  <a href="#s1"><span class="n">1</span><span class="t">Dokumen Kontrol</span></a>
+  <a href="#s2"><span class="n">2</span><span class="t">Daftar Isi</span></a>
+  <a href="#s3"><span class="n">3</span><span class="t">Ringkasan Eksekutif</span></a>
+  <a href="#s4"><span class="n">4</span><span class="t">Penugasan, Ruang Lingkup &amp; Batasan</span></a>
+  <a href="#s5"><span class="n">5</span><span class="t">Metodologi &amp; Reliabilitas Sumber</span></a>
+  <a href="#s6"><span class="n">6</span><span class="t">Register Bukti (E-01–E-22)</span></a>
+  <a href="#s7"><span class="n">7</span><span class="t">Temuan (F-01–F-18)</span></a>
+  <a href="#s8"><span class="n">8</span><span class="t">Analisis Teknis</span></a>
+  <a href="#s9"><span class="n">9</span><span class="t">Profil Aktor &amp; OSINT</span></a>
+  <a href="#s10"><span class="n">10</span><span class="t">Entitas, Kepemilikan &amp; Relasi</span></a>
+  <a href="#s11"><span class="n">11</span><span class="t">Matriks Klaim vs Fakta</span></a>
+  <a href="#s12"><span class="n">12</span><span class="t">Kronologi</span></a>
+  <a href="#s13"><span class="n">13</span><span class="t">Penilaian Risiko</span></a>
+  <a href="#s14"><span class="n">14</span><span class="t">Kesimpulan &amp; Opini</span></a>
+  <a href="#s15"><span class="n">15</span><span class="t">Rekomendasi</span></a>
+  <a href="#s16"><span class="n">16</span><span class="t">Batasan, Disclaimer &amp; Sign-off</span></a>
+  <a href="#s17"><span class="n">A</span><span class="t">Lampiran A — Daftar Sumber</span></a>
+  <a href="#s18"><span class="n">B</span><span class="t">Lampiran B — Glosarium</span></a>
+  <a href="#s19"><span class="n">C</span><span class="t">Lampiran C — Kontak Verifikasi</span></a>
+</aside>
+
+<main class="doc">
+
+<!-- ================= 0. COVER ================= -->
+<section id="s0" class="cover">
+  <div class="grid"></div>
+  <div class="stamp">FORENSIC<br>REPORT<br>2026</div>
+  <div class="inner">
+    <div class="brandline"><span class="dot"></span> Cyber Guard Nusantara · Intelligence Desk</div>
+    <div class="eyebrow">Laporan Forensik OSINT · CGN-2026-ARUS-001</div>
+    <h1>ARUS WORLD<span>.</span><br><span style="font-size:.42em;letter-spacing:0;color:#9fe9c9">token $ARUS · arusworld.com</span></h1>
+    <div class="sub">Audit forensik 360° atas klaim proyek, kontrak pintar, likuiditas, transaksi, kredibilitas dewan, dan aktor di balik <b>arusworld.com</b>.</div>
+    <div class="rule"></div>
+    <div class="stats">
+      <div class="stat"><b>67/70</b><span>Risiko — HIGH</span></div>
+      <div class="stat"><b>11</b><span>Nama dewan tanpa konfirmasi</span></div>
+      <div class="stat"><b>41</b><span>Holder token</span></div>
+      <div class="stat"><b>$0</b><span>Likuiditas DEX / LP</span></div>
+      <div class="stat"><b>0</b><span>Token pernah dibakar</span></div>
+    </div>
+    <div class="meta">
+      <div><div>Disusun oleh</div><b>Cyber Guard Nusantara</b></div>
+      <div><div>Tanggal / Versi</div><b>21 Des 2026 · v2.0</b></div>
+      <div><div>Sumber</div><b>Publik (OSINT + on-chain)</b></div>
+      <div><div>Klasifikasi</div><b>INTERNAL</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 1. DOKUMEN KONTROL ================= -->
+<section id="s1">
+  <div class="sec-head"><div class="sec-num">1</div><h2>Dokumen Kontrol</h2></div>
+  <p class="lede">Lembar kendali dokumen sesuai standar pelaporan forensik: identitas, riwayat versi, pengesahan, dan integritas artefak.</p>
+  <table>
+    <tr><td class="k" style="width:26%">ID Dokumen</td><td><b>CGN-2026-ARUS-001</b></td></tr>
+    <tr><td class="k">Judul</td><td>Laporan Forensik OSINT — ARUS WORLD / $ARUS: klaim, kontrak pintar, likuiditas, transaksi, leadership &amp; aktor</td></tr>
+    <tr><td class="k">Versi</td><td><b>2.0</b> — restrukturisasi ke format standar industri (v1.2 arsip: 28 hlm)</td></tr>
+    <tr><td class="k">Status / Klasifikasi</td><td>Final · <b>INTERNAL</b> — tidak untuk dipublikasikan</td></tr>
+    <tr><td class="k">Penyusun</td><td>Cyber Guard Nusantara — Intelligence Desk (analis OSINT &amp; forensik on-chain)</td></tr>
+    <tr><td class="k">Tanggal laporan</td><td>21 Desember 2026 · semua data per 21 Des 2026 (snapshot)</td></tr>
+    <tr><td class="k">Metode utama</td><td>OSINT (open-source), forensik on-chain (JSON-RPC publik), audit kode statis, analisis data pasar</td></tr>
+    <tr><td class="k">Distribusi</td><td>Terbatas — klien penugasan &amp; arsip internal</td></tr>
+    <tr><td class="k">Artefak arsip</td><td><code>Laporan_Forensik_ARUS_WORLD_FINAL.pdf</code> (28 hlm, SHA-256 <code>f8971ebc9784fb432c7cb52d838e4880…</code>) · poster <code>poster.jpg</code> (SHA-256 <code>2bdafd234a80ffff8b91926030ed28d1…</code>)</td></tr>
+  </table>
+
+  <h3>Riwayat Versi</h3>
+  <table>
+    <tr><th>Versi</th><th>Tanggal</th><th>Isi</th></tr>
+    <tr><td>1.0</td><td>21 Des 2026</td><td>Dossier OSINT awal (18 hlm): Alif Amri Suri, 4 subjek sekunder, infra &amp; exploit form</td></tr>
+    <tr><td>1.1</td><td>21 Des 2026</td><td>+ audit on-chain $ARUS, verifikasi 11 nama leadership, peta keluarga (23 hlm)</td></tr>
+    <tr><td>1.2</td><td>21 Des 2026</td><td>+ audit kode kontrak, likuiditas/LP, transaksi, CoinMarketCap/CertiK (28 hlm)</td></tr>
+    <tr><td><b>2.0</b></td><td>21 Des 2026</td><td><b>Restrukturisasi ke standar laporan forensik industri</b>: dokumen kontrol, ruang lingkup, metodologi &amp; Admiralty, register bukti, temuan bernomor (F), penilaian risiko, sign-off, lampiran</td></tr>
+  </table>
+
+  <h3>Lembar Pengesahan</h3>
+  <div class="sig">
+    <div><b>Prepared by</b>Analis OSINT — Cyber Guard Nusantara<br><span class="small">21 Des 2026</span></div>
+    <div><b>Reviewed by</b>Peer Reviewer — QA Forensik<br><span class="small">21 Des 2026</span></div>
+    <div><b>Approved by</b>Lead Investigator — Intelligence Desk<br><span class="small">21 Des 2026</span></div>
+  </div>
+</section>
+
+<!-- ================= 2. DAFTAR ISI ================= -->
+<section id="s2">
+  <div class="sec-head"><div class="sec-num">2</div><h2>Daftar Isi</h2></div>
+  <div class="toc-list">
+    <a href="#s1"><b>1</b><span>Dokumen Kontrol</span></a>
+    <a href="#s3"><b>3</b><span>Ringkasan Eksekutif</span></a>
+    <a href="#s4"><b>4</b><span>Penugasan, Ruang Lingkup &amp; Batasan</span></a>
+    <a href="#s5"><b>5</b><span>Metodologi &amp; Reliabilitas Sumber</span></a>
+    <a href="#s6"><b>6</b><span>Register Bukti (E-01–E-22)</span></a>
+    <a href="#s7"><b>7</b><span>Temuan (F-01–F-18)</span></a>
+    <a href="#s8"><b>8</b><span>Analisis Teknis (kontrak, on-chain, LP, transaksi, web/API, data pasar)</span></a>
+    <a href="#s9"><b>9</b><span>Profil Aktor &amp; OSINT</span></a>
+    <a href="#s10"><b>10</b><span>Entitas, Kepemilikan &amp; Relasi</span></a>
+    <a href="#s11"><b>11</b><span>Matriks Klaim vs Fakta</span></a>
+    <a href="#s12"><b>12</b><span>Kronologi</span></a>
+    <a href="#s13"><b>13</b><span>Penilaian Risiko</span></a>
+    <a href="#s14"><b>14</b><span>Kesimpulan &amp; Opini</span></a>
+    <a href="#s15"><b>15</b><span>Rekomendasi</span></a>
+    <a href="#s16"><b>16</b><span>Batasan, Disclaimer &amp; Sign-off</span></a>
+    <a href="#s17"><b>A</b><span>Lampiran A — Daftar Sumber</span></a>
+    <a href="#s18"><b>B</b><span>Lampiran B — Glosarium</span></a>
+    <a href="#s19"><b>C</b><span>Lampiran C — Kontak Verifikasi Leadership</span></a>
+  </div>
+</section>
+
+<!-- ================= 3. RINGKASAN EKSEKUTIF ================= -->
+<section id="s3">
+  <div class="sec-head"><div class="sec-num">3</div><h2>Ringkasan Eksekutif</h2></div>
+  <p class="lede">ARUS WORLD (arusworld.com, token $ARUS di Ethereum) memposisikan diri sebagai platform “infrastruktur energi nyata + tokenisasi”. Laporan ini menguji klaim tersebut terhadap bukti on-chain, kode kontrak, data pasar, dan jejak publik para pendiri/dewan.</p>
+  <div class="callout dark"><div class="t">Opini utama</div>
+  <b>Proyek berumur ±3 bulan, token tanpa likuiditas on-chain (LP $0), 41 holder, 90%+ supply di 6 wallet tim + 1 EOA, belum pernah burn, burn-engine belum dideploy, admin 1 EOA tanpa multi-sig, audit CertiK hanya token (semua temuan “acknowledged”), dan 11 nama tokoh nasional tanpa satu pun konfirmasi publik — sementara klaimnya pipeline 1.920 MW / CAPEX $5,35 B. Skor risiko 67/70 → HIGH; pola cocok dengan “micro-cap berbasis kepercayaan” dan berindikasi ponzi-like.</b></div>
+
+  <h3>Key Judgments</h3>
+  <table>
+    <tr><th>ID</th><th>Penilaian kunci</th><th style="width:14%">Keyakinan</th></tr>
+    <tr><td><b>KJ-01</b></td><td>Domain 21-09-2026, token dideploy 07-10-2026, listing WEEX 19-11-2026 → umur proyek ±3 bulan saat laporan dibuat.</td><td><span class="pill ok">Tinggi</span></td></tr>
+    <tr><td><b>KJ-02</b></td><td>Tak ada bukti kepemilikan aset (PLTU 1.320 MW, hydro 250 MW, dst.) — tidak ada akta/SPV/PPA/laporan keuangan yang dipublikasikan.</td><td><span class="pill ok">Tinggi</span></td></tr>
+    <tr><td><b>KJ-03</b></td><td>21.000.000 supply tetap utuh (0 burn). 90% di 6 wallet (cocok <code>WALLETS_*</code> repo) + 9,998% di EOA <code>0x811FAd4F…</code> (nonce 0) setelah wallet exchange <code>0xC357…</code> dikuras 7 Des 2026.</td><td><span class="pill ok">Tinggi</span></td></tr>
+    <tr><td><b>KJ-04</b></td><td>Likuiditas on-chain nol: 0 pool di Uniswap V2/V3, Sushi V2/V3, Pancake V2, ShibaSwap; UniV4 hanya 0,02 ARUS debu. LP = $0; perdagangan hanya di buku order WEEX (dexVolume CMC = 0).</td><td><span class="pill ok">Tinggi</span></td></tr>
+    <tr><td><b>KJ-05</b></td><td>Market cap $36,64 B / FDV $366,45 B (CMC) hanya timbul dari <i>self-reported circulating</i> 2,1 jt; CMC mencatat <code>circulatingSupply = 0</code> &amp; <code>totalSupply = 0</code>; perputaran 0,000014. Harga: ATL $775,77 (18 Nov) → ATH $59.979,62 (9 Des) → $17.449 (21 Des).</td><td><span class="pill ok">Tinggi</span></td></tr>
+    <tr><td><b>KJ-06</b></td><td>“Auto-burn tiap 1 GWh” belum pernah terjadi: <code>ARUSMilestoneBurn</code> belum dideploy (<code>BURN_ENGINE_ADDRESS</code> kosong), tidak ada burn on-chain.</td><td><span class="pill ok">Tinggi</span></td></tr>
+    <tr><td><b>KJ-07</b></td><td>Tata kelola: <code>DEFAULT_ADMIN_ROLE</code> &amp; <code>PAUSER_ROLE</code> = 1 EOA deployer <code>0xf075…eb73</code>; NatSpec menyebut “Gnosis Safe Multi-Sig” tetapi <code>.env</code> kosong → bukan multi-sig. Pauser bisa membekukan semua transfer.</td><td><span class="pill ok">Tinggi</span></td></tr>
+    <tr><td><b>KJ-08</b></td><td>Tidak ada kontrak vesting/lock di on-chain; klaim “programmatic vesting 12–24 bulan” tanpa bukti.</td><td><span class="pill ok">Tinggi</span></td></tr>
+    <tr><td><b>KJ-09</b></td><td>Audit CertiK (23 Nov 2026) hanya <code>ARUSToken.sol</code>; 3 temuan semuanya <i>Acknowledged</i> (0 resolved: 2 centralization, 1 informational); KYC tim: No.</td><td><span class="pill ok">Tinggi</span></td></tr>
+    <tr><td><b>KJ-10</b></td><td>11 nama “Leadership &amp; Founding Council” adalah tokoh asli, tetapi hanya 1 posting Facebook pihak ketiga (19 Nov 2026) yang menyebut keterlibatan; klaim “20-member council” padahal 9 ditampilkan; satu nama hanya “Indra”.</td><td><span class="pill mid">Sedang–Tinggi</span></td></tr>
+    <tr><td><b>KJ-11</b></td><td>Operator sebenarnya di balik situs: <b>Alif Amri Suri</b> (email commit <code>alifamri@gmail.com</code>, GitHub org <code>arus-world</code>, Enigma Ventures / Envio Logistics) — tidak tercantum di halaman leadership; adik: Badar Amri Suri.</td><td><span class="pill mid">Sedang–Tinggi</span></td></tr>
+    <tr><td><b>KJ-12</b></td><td>Form <code>POST /api/founding-members</code> tanpa auth/validasi/rate-limit: <code>fullName</code> angka/objek, <code>null</code>, <code>__proto__</code> → semua 200; GET/PUT/PATCH/DELETE 405. 29 record poster “Ponzi” sudah terkirim.</td><td><span class="pill ok">Tinggi</span></td></tr>
+    <tr><td><b>KJ-13</b></td><td>Harga situs sendiri: 105.000 $ARUS = “Rp 1,879 B” → ±Rp 17.895 (~$1,1)/ARUS vs CMC $17.449 → selisih ±16.000×.</td><td><span class="pill ok">Tinggi</span></td></tr>
+    <tr><td><b>KJ-14</b></td><td>Peta keluarga: ayah/ibu Alif belum diketahui (indikasi nama keluarga “Amri Suri”); pasangan dugaan <b>Stecy Aulia Noviant</b> (Plurk @aqzee, 2010); istri resmi &amp; anak belum ada bukti publik.</td><td><span class="pill mid">Sedang</span></td></tr>
+  </table>
+
+  <div class="kpi">
+    <div><b>$5,35 B</b><span>Klaim CAPEX</span></div>
+    <div><b>1.920 MW</b><span>Klaim kapasitas</span></div>
+    <div><b>0</b><span>Bukti dokumen</span></div>
+    <div><b>16.000×</b><span>Selisih harga situs vs CMC</span></div>
+  </div>
+</section>
+
+<!-- ================= 4. PENUGASAN ================= -->
+<section id="s4">
+  <div class="sec-head"><div class="sec-num">4</div><h2>Penugasan, Ruang Lingkup &amp; Batasan</h2></div>
+  <table>
+    <tr><td class="k" style="width:24%">Dasar penugasan</td><td>Permintaan klien (21 Des 2026) untuk audit forensik penuh atas <code>https://arusworld.com</code> dan token <code>$ARUS</code>, termasuk verifikasi nama-nama leadership serta OSINT aktor di belakangnya.</td></tr>
+    <tr><td class="k">Sifat penugasan</td><td>Mandiri/independen; <b>tidak ada kerja sama formal dengan ARUS WORLD</b>, tidak ada akses internal.</td></tr>
+    <tr><td class="k">Ruang lingkup</td><td>(1) situs &amp; API; (2) kontrak pintar &amp; on-chain; (3) likuiditas/DEX; (4) data pasar (CMC, CertiK, WEEX); (5) entitas &amp; orang (11 nama dewan, tim operator); (6) OSINT keluarga aktor.</td></tr>
+    <tr><td class="k">Di luar lingkup</td><td>Audit keuangan/akuntansi, opini legal, wawancara langsung, data berbayar (ZoomInfo/RocketReach), forensik perangkat, uji penetrasi agresif.</td></tr>
+    <tr><td class="k">Periode observasi</td><td>2008–2026 untuk jejak OSINT (Plurk, arsip web); on-chain: blok genesis kontrak (7 Okt 2026) → snapshot 21 Des 2026.</td></tr>
+    <tr><td class="k">Batasan akses</td><td>LinkedIn login-wall; beberapa data IG private; port 25 (validasi mailbox) diblokir sandbox; tidak ada wawancara dengan subjek.</td></tr>
+    <tr><td class="k">Perlakuan data pribadi</td><td>Hanya data yang telah dipublikasikan subjek/pihak ketiga (situs, media sosial, repositori, arsip). Tidak ada data berbayar, tidak ada brute force/peretasan.</td></tr>
+    <tr><td class="k">Integritas bukti</td><td>Alat bantu: curl/HTTP, eth_call (JSON-RPC publik), Ethplorer, DexScreener, GeckoTerminal, CMC data-api, CertiK Skynet, Wayback. Semua artefak diberi kode E-nn (§6).</td></tr>
+    <tr><td class="k">Baseline waktu</td><td>Semua angka “per 21 Des 2026”; harga/volume/holder dapat berubah pasca-snapshot.</td></tr>
+  </table>
+</section>
+
+<!-- ================= 5. METODOLOGI ================= -->
+<section id="s5">
+  <div class="sec-head"><div class="sec-num">5</div><h2>Metodologi &amp; Reliabilitas Sumber</h2></div>
+  <p class="lede">Siklus OSINT forensik: perencanaan → koleksi → pemrosesan → analisis → pelaporan. Setiap klaim diuji silang (cross-source) dan diberi peringkat Admiralty (NATO).</p>
+  <table>
+    <tr><th style="width:16%">Peringkat</th><th>Arti</th></tr>
+    <tr><td><b>A1</b></td><td>Data on-chain langsung (eth_call/eth_getLogs, blok, bytecode) — pasti.</td></tr>
+    <tr><td><b>A2/B2</b></td><td>API/dokumen terverifikasi (Etherscan verified source, CMC API, CertiK page).</td></tr>
+    <tr><td><b>B2/C2</b></td><td>Sumber primer subjek (situs resmi, LinkedIn, GitHub, Plurk) — berasal dari subjek.</td></tr>
+    <tr><td><b>C3</b></td><td>Pihak ketiga/agregator/media (posting Facebook, artikel riset, arsip).</td></tr>
+    <tr><td><b>D/E</b></td><td>Belum terverifikasi / tidak pernah dikonfirmasi (klaim marketing tanpa bukti).</td></tr>
+  </table>
+  <h3>Langkah Kerja</h3>
+  <ul>
+    <li>Perencanaan &amp; penentuan pertanyaan kunci (klaim vs bukti, struktur, likuiditas, orang).</li>
+    <li>Koleksi: crawl situs &amp; JS; API form; repo GitHub; RPC Ethereum (call, getCode, getLogs); DEX factory (getPair/pool); CMC data-api; CertiK Skynet; arsip Wayback; pencarian nama (Plurk, LinkedIn, media).</li>
+    <li>Pemrosesan: normalisasi satuan (decimals 8), hitung persentase supply, seleksi 11 nama leadership, dedupe entitas.</li>
+    <li>Analisis: link analysis (orang ↔ entitas ↔ wallet), verifikasi klaim (5 metode: on-chain, dokumen, pasar, sosial, teknis).</li>
+    <li>Pelaporan &amp; QA: bukti bernomor, temuan bernomor (F), skor risiko, peer review.</li>
+  </ul>
+  <div class="callout"><div class="t">Uji teknis yang dijalankan</div>
+  <ul style="margin-bottom:0">
+    <li><code>eth_call</code>: totalSupply, name/symbol/decimals, hasRole(DEFAULT_ADMIN_ROLE), paused, balanceOf(0x0/0xdEaD), getPair (6 factory), getPool (UniV3/SushiV3 × 4 fee).</li>
+    <li><code>POST /api/founding-members</code> dengan payload sintetis (angka, objek, null, __proto__) + metode lain (GET/PUT/PATCH/DELETE/HEAD).</li>
+    <li>Audit kode statis: <code>ARUSToken.sol</code>, <code>ARUSMilestoneBurn.sol</code>, <code>deploy.js</code>, <code>.env.example</code>.</li>
+  </ul></div>
+</section>
+
+<!-- ================= 6. REGISTER BUKTI ================= -->
+<section id="s6">
+  <div class="sec-head"><div class="sec-num">6</div><h2>Register Bukti (E-01–E-22)</h2></div>
+  <table>
+    <tr><th>Kode</th><th>Bukti</th><th>Sumber / URL</th><th style="width:10%">Tanggal</th></tr>
+    <tr><td>E-01</td><td>Halaman utama &amp; klaim pipeline</td><td>arusworld.com</td><td>21-12-26</td></tr>
+    <tr><td>E-02</td><td>Halaman leadership (11 nama)</td><td>arusworld.com/about/leadership</td><td>21-12-26</td></tr>
+    <tr><td>E-03</td><td>Whitepaper / tokenomics</td><td>arusworld.com/whitepaper · /tokenomics</td><td>21-12-26</td></tr>
+    <tr><td>E-04</td><td>Kontrak &amp; source verifikasi</td><td>etherscan.io/token/0x349fBA1E47aE5a4ba4D949D752DE0502737A7898</td><td>21-12-26</td></tr>
+    <tr><td>E-05</td><td>Snapshot state on-chain (deploy blok 26.138.496, admin/paused, supply)</td><td>JSON-RPC publik (eth_call/getLogs) — dicatat di §8.2</td><td>21-12-26</td></tr>
+    <tr><td>E-06</td><td>Holder &amp; transfer (41 holder, 9.534 transfer)</td><td>Ethplorer token page</td><td>21-12-26</td></tr>
+    <tr><td>E-07</td><td>Cek 8 factory DEX (pair/pool = 0x0); UniV4 dust 0,02 ARUS</td><td>eth_call ke factory UniV2/V3/Sushi V2-V3/PancakeV2/ShibaSwap</td><td>21-12-26</td></tr>
+    <tr><td>E-08</td><td>DexScreener (pairs null) &amp; GeckoTerminal (no pools, reserve $0,53)</td><td>dexscreener.com · geckoterminal.com</td><td>21-12-26</td></tr>
+    <tr><td>E-09</td><td>Data pasar resmi CMC (id 42608)</td><td>api.coinmarketcap.com/data-api/v3/cryptocurrency/detail?slug=arus-world</td><td>21-12-26</td></tr>
+    <tr><td>E-10</td><td>Audit CertiK Skynet (23 Nov 2026; 3 temuan acknowledged)</td><td>skynet.certik.com/projects/arus-world</td><td>21-12-26</td></tr>
+    <tr><td>E-11</td><td>Listing WEEX (ARUS/USDT, 19 Nov 2026 07:00 UTC)</td><td>weex.com announcement</td><td>21-12-26</td></tr>
+    <tr><td>E-12</td><td>Kode kontrak &amp; deploy (repo)</td><td>github.com/arus-world/smartcontract (ARUSToken.sol, ARUSMilestoneBurn.sol, deploy.js, .env.example)</td><td>21-12-26</td></tr>
+    <tr><td>E-13</td><td>Uji API: validasi longgar; 405 untuk GET/PUT/PATCH/DELETE/HEAD</td><td>POST arusworld.com/api/founding-members</td><td>21-12-26</td></tr>
+    <tr><td>E-14</td><td>JS bundle &amp; infra (Next.js App Router di Vercel, prerender; Sanity dataset publik)</td><td>html source + JS chunk</td><td>21-12-26</td></tr>
+    <tr><td>E-15</td><td>GitHub org arus-world / enigma-id / env-io; email commit alifamri@gmail.com</td><td>api.github.com</td><td>21-12-26</td></tr>
+    <tr><td>E-16</td><td>Profil LinkedIn/Alif (CTO as a service, Jakarta), IG @alifamri (private), Plurk @underdos</td><td>linkedin.com · instagram.com · plurk.com</td><td>21-12-26</td></tr>
+    <tr><td>E-17</td><td>Arsip situs pribadi alifamri.com (2010–2012) &amp; stecyaulia.com (2009–2010)</td><td>web.archive.org</td><td>21-12-26</td></tr>
+    <tr><td>E-18</td><td>Posting FB pihak ketiga (19 Nov 2026): Kasali hadir, Vier “Founder ARUS WORLD”</td><td>facebook.com (akun “Enha”)</td><td>21-12-26</td></tr>
+    <tr><td>E-19</td><td>Artikel riset Mobee (25 Nov 2026): audit &amp; legal opinion belum selesai</td><td>mobee.com</td><td>21-12-26</td></tr>
+    <tr><td>E-20</td><td>DNS: MX Google Workspace, SPF ~all, tanpa DMARC</td><td>DNS publik (dig/do)</td><td>21-12-26</td></tr>
+    <tr><td>E-21</td><td>Halaman perusahaan terkait (SOMA, Vier, IPMI, Rumah Perubahan, Bahana, Palapa, Unirama)</td><td>situs resmi masing-masing</td><td>21-12-26</td></tr>
+    <tr><td>E-22</td><td>Artefak laporan (PDF v1.2 &amp; poster)</td><td>SHA-256 <code>f8971ebc…</code> · <code>2bdafd23…</code></td><td>21-12-26</td></tr>
+  </table>
+</section>
+
+<!-- ================= 7. TEMUAN ================= -->
+<section id="s7">
+  <div class="sec-head"><div class="sec-num">7</div><h2>Temuan (F-01–F-18)</h2></div>
+  <p class="lede">Setiap temuan diberi ID, tingkat keparahan (Critical/High/Medium/Low/Info), dan rujukan bukti. Analisis detail ada di §8–§13.</p>
+  <table>
+    <tr><th>ID</th><th style="width:30%">Temuan</th><th style="width:9%">Severity</th><th>Bukti</th><th>Analisis</th></tr>
+    <tr><td><b>F-01</b></td><td>Umur proyek ±3 bulan; token dideploy 7 Okt 2026; domain 21 Sep 2026</td><td><span class="pill mid">High</span></td><td>E-05,E-12</td><td>Klaim $5,35 B/1.920 MW diajukan sebelum satu tahun operasi; belum ada track-record.</td></tr>
+    <tr><td><b>F-02</b></td><td>Klaim aset/pipeline tanpa dokumen (akta, SPV, PPA, laporan keuangan)</td><td><span class="pill no">Critical</span></td><td>E-01,E-03</td><td>Semua angka berasal dari narasi situs; tidak ada bukti legal.</td></tr>
+    <tr><td><b>F-03</b></td><td>Konsentrasi supply: 90% di 6 wallet tim + 9,998% di 1 EOA</td><td><span class="pill no">Critical</span></td><td>E-05,E-06,E-12</td><td>Enam alamat = <code>WALLETS_*</code> repo; publik ≈ 0,002% supply.</td></tr>
+    <tr><td><b>F-04</b></td><td>Likuiditas on-chain nol (0 pool pada 8 factory DEX; LP $0)</td><td><span class="pill no">Critical</span></td><td>E-07,E-08</td><td>UniV4 hanya 0,02 ARUS debu; DexScreener pairs null; CEX-only.</td></tr>
+    <tr><td><b>F-05</b></td><td>Wallet “Exchange liquidity” 0xC357… dikuras 7 Des 2026 (2.099.641,97 ARUS → EOA 0x811FAd4F…)</td><td><span class="pill mid">High</span></td><td>E-05,E-06</td><td>12 hari sebelum listing WEEX; tidak ada dendensi market-making.</td></tr>
+    <tr><td><b>F-06</b></td><td>Market cap &amp; harga hanya dari self-reported supply (CMC circ=0, total=0)</td><td><span class="pill mid">High</span></td><td>E-09</td><td>mcap $36,64 B, FDV $366,45 B, turnover 0,000014; ATH/ATL ekstrem.</td></tr>
+    <tr><td><b>F-07</b></td><td>Burn engine belum dideploy; 0 burn on-chain</td><td><span class="pill mid">High</span></td><td>E-05,E-12</td><td>totalSupply 21 jt utuh; “auto burn 1 GWh” belum pernah terjadi.</td></tr>
+    <tr><td><b>F-08</b></td><td>Tata kelola: admin &amp; pauser = 1 EOA (bukan multi-sig seperti NatSpec)</td><td><span class="pill mid">High</span></td><td>E-12,E-05</td><td>Satu kunci bisa grantRole/revokeRole/pause → transfer beku (honeypot).</td></tr>
+    <tr><td><b>F-09</b></td><td>Tidak ada kontrak vesting/lock on-chain</td><td><span class="pill mid">High</span></td><td>E-12,E-06</td><td>Klaim “programmatic vesting 12–24 bln” tak terbukti.</td></tr>
+    <tr><td><b>F-10</b></td><td>Burn engine hanya percaya EOA reporter; kWh tanpa batas atas</td><td><span class="pill mid">Medium</span></td><td>E-12</td><td>Reporter bisa mengarang produksi → burn 50.000 ARUS/milestone.</td></tr>
+    <tr><td><b>F-11</b></td><td>Audit CertiK 23 Nov 2026 hanya ARUSToken.sol; 3 temuan Acknowledged; KYC No</td><td><span class="pill mid">Medium</span></td><td>E-10</td><td>Burn engine tidak diaudit; tim tidak diverifikasi; monitoring off.</td></tr>
+    <tr><td><b>F-12</b></td><td>11 nama leadership tanpa konfirmasi publik; klaim 20-member council; “Indra” tanpa nama belakang</td><td><span class="pill no">High</span></td><td>E-02,E-18,E-21</td><td>Hanya 1 posting FB pihak ketiga; tak ada cross-endorsement.</td></tr>
+    <tr><td><b>F-13</b></td><td>Operator sebenarnya (Alif Amri Suri) tidak tampil di halaman leadership</td><td><span class="pill mid">Medium</span></td><td>E-15,E-16</td><td>Email commit alifamri@gmail.com; GitHub org arus-world; Enigma/Envio.</td></tr>
+    <tr><td><b>F-14</b></td><td>API form tanpa validasi/auth/rate-limit; tipe bebas → 200</td><td><span class="pill mid">Medium</span></td><td>E-13</td><td>fullName:123/objek, null, __proto__ sukses; kuota 500 seat mudah dikotori.</td></tr>
+    <tr><td><b>F-15</b></td><td>“Live metrics” &amp; leaderboard fiktif (L2 block #8910, tx 0x8f…3a9; placeholder wallet)</td><td><span class="pill mid">Medium</span></td><td>E-01,E-03</td><td>“Founding Council #FC-001” = alamat kontrak token sendiri.</td></tr>
+    <tr><td><b>F-16</b></td><td>Harga situs sendiri (Rp 17.895/ARUS) beda ±16.000× vs CMC ($17.449)</td><td><span class="pill mid">Medium</span></td><td>E-01,E-09</td><td>Angka “Est. Value” dipakai untuk menjual seat.</td></tr>
+    <tr><td><b>F-17</b></td><td>Tanpa DMARC (SPF ~all) — email domain bisa dipalsukan</td><td><span class="pill mid">Medium</span></td><td>E-20</td><td>Risiko phishing/follow-up investasi atas nama ARUS.</td></tr>
+    <tr><td><b>F-18</b></td><td>Kontak verifikasi publik tersedia untuk 7 dari 11 nama leadership</td><td><span class="pill ok">Info</span></td><td>E-21</td><td>Untuk uji “name-dropping”: WhatsApp/email resmi (Lampiran C).</td></tr>
+  </table>
+</section>
+
+<!-- ================= 8. ANALISIS TEKNIS ================= -->
+<section id="s8">
+  <div class="sec-head"><div class="sec-num">8</div><h2>Analisis Teknis</h2></div>
+
+  <h3>8.1 Kontrak Pintar (static code review)</h3>
+  <table>
+    <tr><td class="k" style="width:22%">ARUSToken.sol</td><td>OZ 5: <code>ERC20 + ERC20Burnable + ERC20Pausable + AccessControlEnumerable</code>; decimals 8; cap 21.000.000×1e8; <code>_mint</code> sekali di constructor ke vault distribusi; tidak ada fungsi mint. Source terverifikasi Etherscan.</td></tr>
+    <tr><td class="k">ARUSMilestoneBurn.sol</td><td>AccessControlEnumerable + ReentrancyGuard + Pausable; <code>recordEnergyProduction(kWh)</code> (REPORTER_ROLE) → tiap 10.000.000 kWh burn 50.000 ARUS via <code>burnFrom(vault)</code>; <code>maxDailyBurnLimit</code> 500.000 ARUS/hari; parameter dapat diubah admin. <b>Belum dideploy.</b></td></tr>
+  </table>
+  <table>
+    <tr><th>#</th><th style="width:24%">Temuan kode</th><th>Bukti</th></tr>
+    <tr><td>1</td><td>Admin bukan multi-sig</td><td>NatSpec “Gnosis Safe Multi-Sig”; <code>deploy.js</code> → <code>ADMIN_MULTISIG_ADDRESS || deployer</code>; <code>.env.example</code> kosong; on-chain <code>hasRole(DEFAULT_ADMIN_ROLE, deployer)=true</code></td></tr>
+    <tr><td>2</td><td>Pauser = EOA sama</td><td><code>_grantRole(PAUSER_ROLE, admin)</code>; <code>paused()=false</code> saat ini; <code>pause()</code> memblok semua transfer</td></tr>
+    <tr><td>3</td><td>Tanpa vesting/lock</td><td>Tidak ada kontrak lock di repo; tidak ada holder protokol lock (UNCX/PinkLock/Team Finance) di 41 holder</td></tr>
+    <tr><td>4</td><td>Burn engine belum ada</td><td><code>BURN_ENGINE_ADDRESS</code> kosong; totalSupply utuh; <code>balanceOf(0x0)=0</code></td></tr>
+    <tr><td>5</td><td>Input kWh percaya reporter</td><td><code>incrementalKWh != 0</code> saja (tanpa oracle/proof/batas atas)</td></tr>
+    <tr><td>6</td><td><code>burnFrom</code> butuh allowance vault</td><td>vault (ecosystem wallet <code>0x17c9…</code>) harus approve ke kontrak burn; bila tidak → revert</td></tr>
+    <tr><td>7</td><td>Revert saat limit harian</td><td><code>DailyBurnLimitExceeded</code> → pelaporan kWh macet sampai jendela 24 jam reset</td></tr>
+    <tr><td>8</td><td>Admin dapat ubah parameter</td><td><code>updateMilestoneConfig</code>, <code>updateMaxDailyBurnLimit</code>, <code>updateBurnReserveVault</code> (tanpa timelock)</td></tr>
+    <tr><td>9</td><td>Tidak ada permit/EIP-2612</td><td>Hanya ERC20 standar (minor)</td></tr>
+    <tr><td>10</td><td>Alamat default repo cocok</td><td>6 dari 7 <code>WALLETS_*</code> = top holder on-chain; <code>REPORTER_WALLET_ADDRESS 0x35C2…1A4D</code></td></tr>
+  </table>
+
+  <h3>8.2 State On-Chain (snapshot 21 Des 2026)</h3>
+  <table>
+    <tr><th style="width:22%">Item</th><th>Hasil</th></tr>
+    <tr><td class="k">Kontrak</td><td><code>0x349fBA1E47aE5a4ba4D949D752DE0502737A7898</code> · ARUS WORLD ($ARUS) · decimals 8 · totalSupply <b>21.000.000,00</b></td></tr>
+    <tr><td class="k">Deploy</td><td>blok <b>26.138.496</b> · 7 Okt 2026 05:43 UTC · tx <code>0x26247bda0169d65467f8d98fa5dcb700df61b01aaf097fa3efc61aeba87e6248</code> · deployer EOA <code>0xf075d976ad5f36764e4021e42fb2492156dbeb73</code> (nonce 49, kode EIP-7702 <code>0xef0100…c19a</code>)</td></tr>
+    <tr><td class="k">Tata kelola</td><td><code>hasRole(DEFAULT_ADMIN_ROLE, deployer)=true</code> · <code>paused()=false</code> · AccessControlEnumerable aktif</td></tr>
+    <tr><td class="k">Burn</td><td><b>Belum pernah ada burn</b> · <code>balanceOf(0x0)=0</code>, <code>balanceOf(0x…dEaD)=0</code></td></tr>
+    <tr><td class="k">Distribusi</td><td>41 holder · 9.534 transfer · 30% <code>0x17c9…</code> · 20% <code>0x2a2D…</code> · 15% <code>0xdcE1…</code> · 15% <code>0x4012…</code> · 5% <code>0xcCa8…</code> · 5% <code>0x0e86…</code> · 9,998% <code>0x811FAd4F…</code> (EOA nonce 0)</td></tr>
+  </table>
+
+  <h3>8.3 Likuiditas &amp; LP</h3>
+  <table>
+    <tr><th style="width:30%">Pemeriksaan</th><th>Hasil</th></tr>
+    <tr><td class="k">Uniswap V2 &amp; V3 (fee 100/500/3000/10000)</td><td>semua pair/pool = <code>0x000…000</code></td></tr>
+    <tr><td class="k">SushiSwap V2/V3 · Pancake V2 · ShibaSwap</td><td>semua <code>0x000…000</code></td></tr>
+    <tr><td class="k">Uniswap V4 PoolManager</td><td><code>0x000000000004444c5dc75cB358380D2e3dE08A90</code> memegang 0,02 ARUS (debu)</td></tr>
+    <tr><td class="k">Agregator</td><td>DexScreener <code>pairs:null</code>; GeckoTerminal no pools, reserve $0,53</td></tr>
+    <tr><td class="k"><b>Total LP</b></td><td><b>$0</b> — tidak ada liquidity provider on-chain</td></tr>
+    <tr><td class="k">Pasar aktif</td><td>WEEX ARUS/USDT (19 Nov 2026); CMC volume $506.982 (cex 100%, <b>dex 0</b>)</td></tr>
+    <tr><td class="k">Wallet exchange (10% = 2.100.000 ARUS)</td><td><code>0xC357a0a2…</code> → 0 (2.099.641,97 ARUS ke <code>0x811FAd4F…</code>, 7 Des 2026); sisa 358,03 ARUS</td></tr>
+  </table>
+
+  <h3>8.4 Transaksi Penting</h3>
+  <table>
+    <tr><th style="width:16%">Tanggal</th><th>Peristiwa</th></tr>
+    <tr><td>7 Okt 2026</td><td>Deploy + mint 21 jt ke deployer, lalu distribusi ke 7 wallet kategori (30/20/15/15/5/5/10)</td></tr>
+    <tr><td>23 Nov 2026</td><td>55 ARUS <code>0xC357…</code>→<code>0xcad2…</code> → 55 ARUS ke <code>0x1348…</code></td></tr>
+    <tr><td>30 Nov 2026</td><td>24,9 ARUS <code>0xC357…</code>→<code>0x4fd1…</code>→<code>0x0472…</code></td></tr>
+    <tr><td><b>7 Des 2026</b></td><td><b>2.099.641,97 ARUS (9,998%)</b> → <code>0x811FAd4F…</code> (EOA nonce 0)</td></tr>
+    <tr><td>9–10 Des 2026</td><td>58 + 31 transfer kecil (0,001–55 ARUS); muncul <code>0x000…4444</code> (UniV4 PoolManager) nilai mikro</td></tr>
+    <tr><td>Total</td><td>9.534 transfer · 41 holder · 0 burn · tidak ada transfer ke LP/vesting</td></tr>
+  </table>
+
+  <h3>8.5 Situs, API &amp; Infrastruktur</h3>
+  <ul>
+    <li>Next.js App Router (Vercel, prerender, <code>X-Vercel-Cache: HIT</code>, server sin1) — statis, tidak ada CMS runtime.</li>
+    <li>Form pendaftaran → <code>POST /api/founding-members</code>: tanpa auth, tanpa validasi (angka/objek/null/<code>__proto__</code> diterima), tanpa rate-limit; GET/PUT/PATCH/DELETE/HEAD → 405; tidak ada endpoint baca.</li>
+    <li>Sanity CMS dataset <code>production</code> dapat dibaca publik; tidak ada API key di bundle JS.</li>
+    <li>Email: Google Workspace (MX), SPF <code>~all</code>, tanpa DMARC.</li>
+    <li>Klaim “L2 rollup” dan “telemetry on-chain” hanya teks statis di halaman; tidak ada tx telemetri.</li>
+  </ul>
+
+  <h3>8.6 Data Pasar &amp; Audit Pihak Ketiga</h3>
+  <table>
+    <tr><th style="width:30%">CoinMarketCap (id 42608)</th><th>Nilai per 21 Des 2026</th></tr>
+    <tr><td class="k">Terdaftar / launch / rank</td><td>16 Okt 2026 · 31 Okt 2026 (klaim) · <b>#4049</b></td></tr>
+    <tr><td class="k">Supply (resmi CMC)</td><td>circulating <b>0</b> · total <b>0</b> · max 21.000.000</td></tr>
+    <tr><td class="k">Self-reported</td><td><b>2.100.000</b> → market cap <b>$36,64 B</b> · FDV <b>$366,45 B</b></td></tr>
+    <tr><td class="k">Harga &amp; volume</td><td>$17.449,77 · 24j $506.982 (cex $506.982 / dex 0) · turnover 0,000014</td></tr>
+    <tr><td class="k">Ekstrem harga</td><td>ATL $775,77 (18 Nov) · ATH $59.979,62 (9 Des) · ±77× lalu −71%</td></tr>
+    <tr><td class="k">Lain</td><td>watchlist 40 · profil 43,9% · <code>source_code: []</code> · twitter <code>@arusworldtoken</code> ≠ situs <code>@arusworld</code></td></tr>
+  </table>
+  <table>
+    <tr><th style="width:30%">CertiK Skynet</th><th>Nilai</th></tr>
+    <tr><td class="k">Status</td><td>“Security Audit Completed” — 1 audit, <b>delivered 23 Nov 2026</b></td></tr>
+    <tr><td class="k">Cakupan</td><td><b>hanya <code>ARUSToken.sol</code></b> (SHA-256 CB1…2B7); burn engine tidak diaudit</td></tr>
+    <tr><td class="k">Temuan</td><td>3 total — semua <i>Acknowledged</i>, 0 resolved: 0 Critical, 0 Low, 1 Informational, <b>2 Centralization</b></td></tr>
+    <tr><td class="k">KYC/tim</td><td>CertiK KYC: No · 3rd-party KYC: No · Team verification: Not Verified</td></tr>
+    <tr><td class="k">Metrik</td><td>umur 1 bln · 19 active user/7h · 17 tx/7h · $727,59 K/7d · 25 follower X · holders 39 · <b>concentration Extreme (100%)</b></td></tr>
+  </table>
+</section>
+
+<!-- ================= 9. PROFIL AKTOR ================= -->
+<section id="s9">
+  <div class="sec-head"><div class="sec-num">9</div><h2>Profil Aktor &amp; OSINT</h2></div>
+
+  <h3>9.1 Subjek A — Alif Amri Suri (operator di balik arusworld.com)</h3>
+  <table>
+    <tr><td class="k" style="width:22%">Nama / alias</td><td>Alif Amri Suri · <code>alifamri</code> (GitHub AlifAmri) · <code>underdos</code> (Plurk) · <code>specialistweb</code> (Freelancer)</td></tr>
+    <tr><td class="k">Peran</td><td>Founder &amp; Director <b>Enigma Ventures / Enventura</b> (evn.co.id) · Director <b>Envio Logistics</b> (ex-CTO) · owner GitHub org <code>arus-world</code> (deployer arusworld.com)</td></tr>
+    <tr><td class="k">Kontak</td><td><code>alifamri@gmail.com</code> (bukti: commit GitHub org arus-world/enigma-id) · Telegram <b>@alifamri</b> · HP <b>+62 812-9880-9354</b> (dossier, belum diverifikasi ulang) · kantor: hallo@evn.co.id, support@envio.co.id</td></tr>
+    <tr><td class="k">Akun</td><td>LinkedIn <code>/in/alifamri</code> · GitHub <code>AlifAmri</code> · IG <code>@alifamri</code> (private) · Plurk <code>underdos</code> (Bogor, 2008) · GitLab, Wellfound, ADPList — 30+ akun/kanal</td></tr>
+    <tr><td class="k">Domisili</td><td>Jakarta (LinkedIn 2026); Plurk lama: Bogor; keluarga asal Garut</td></tr>
+    <tr><td class="k">Jejak lama</td><td>Situs <code>alifamri.com</code> (arsip 2010 “Alif Amri Suri | Web Developer From Indonesia”; 2012 blog) · Twitter <code>/alifamri</code> (2010)</td></tr>
+    <tr><td class="k">Keluarga</td><td>Adik: <b>Badar Amri Suri</b> · Ayah/ibu: belum teridentifikasi (nama keluarga “Amri Suri”) · Pasangan (dugaan, 2010): <b>Stecy Aulia Noviant</b> (Plurk @aqzee; blog stecyaulia.com) · Istri resmi/anak: belum ada bukti publik</td></tr>
+  </table>
+
+  <h3>9.2 Subjek B — Badar Amri Suri (adik)</h3>
+  <table>
+    <tr><td class="k" style="width:22%">Kontak</td><td><code>badaramrisuri@gmail.com</code> · HP +62 812-2020-3756 (dossier) · GitHub <code>kuyaNgora</code> · Plurk <code>bhadz_rinq</code></td></tr>
+    <tr><td class="k">Pendidikan</td><td>SMAN 2 Garut · <b>Universitas Komputer Indonesia (UNIKOM)</b>, Bandung</td></tr>
+    <tr><td class="k">Karier</td><td>Frontend Developer — Envio Logistics (2021–2024), Enigma; Freelancer <code>kuyakun</code> sejak 2014 (UI/UX, $8/jam)</td></tr>
+    <tr><td class="k">Lokasi</td><td>Kadungora, Garut (Plurk) · Jakarta (LinkedIn)</td></tr>
+  </table>
+
+  <h3>9.3 Subjek C–E — Tim Teknis Lain</h3>
+  <table>
+    <tr><th>Nama</th><th>Kontak / akun</th><th>Peran</th></tr>
+    <tr><td><b>Naufal Dinta</b></td><td><code>naufaldintaa@gmail.com</code> (belum terkonfirmasi) · GitHub <code>naufaldinta13</code> (2019)</td><td>Kontributor repo Enigma/Ventura</td></tr>
+    <tr><td><b>Andika Leonardo Surya</b></td><td><code>andikaleonardo1995@gmail.com</code> · GitHub <code>andikaleonardosurya</code> · GitLab <code>andikals</code></td><td>Kontributor (repo <code>ama-documentation</code>)</td></tr>
+    <tr><td><b>Richard Cahyanto</b></td><td>LinkedIn <code>/in/richardcahyanto</code></td><td>Co-founder &amp; CEO <b>Envio Logistics</b> (Jakarta)</td></tr>
+  </table>
+
+  <h3>9.4 Dewan yang Diklaim (11 nama, halaman leadership)</h3>
+  <table>
+    <tr><th>Nama (klaim situs)</th><th>Identitas terverifikasi</th><th>Kontak publik</th><th style="width:14%">Konfirmasi ARUS</th></tr>
+    <tr><td><b>Franky Yason</b><br><span class="small">Founder &amp; Chairman</span></td><td>CEO <b>SOMA</b> (PT Soma Daya Utama; PLTU Soma Karimun 2×31 MW) · Nine G Solutions · Finn Grace Ventures</td><td>info@soma-inc.com · admin@9gs.co · +60 5-526 3735</td><td><span class="pill no">tidak ada</span></td></tr>
+    <tr><td><b>Vier Abdul Jamal</b><br><span class="small">Founder &amp; CEO</span></td><td>CEO <b>Vier Corporation</b> (b. 19 Jun 1969, Pontianak; nama lahir Veri Riang Hepat)</td><td>form viercorps.com · 0233-86602</td><td><span class="pill mid">FB pihak ke-3</span></td></tr>
+    <tr><td><b>Prof. Rhenald Kasali</b></td><td>Guru Besar FEB UI · pendiri Rumah Perubahan</td><td>info@rumahperubahan.com · <b>WA +62 811-8008-009</b> · (021) 845 90010</td><td><span class="pill mid">hadir di acara (FB)</span></td></tr>
+    <tr><td><b>Komjen Pol (Purn) Prof. Dr. Petrus Reinhard Golose</b></td><td>Guru Besar STIK-PTIK · Kepala BNN RI 2020–2024</td><td>—</td><td><span class="pill no">tidak ada</span></td></tr>
+    <tr><td><b>Hafiz Arief</b></td><td>Komisaris Independen <b>PT Bahana Artha Ventura</b></td><td>hafiza@bahanaventura.com (pola) · bav@bahana.co.id · 0813 9977 6898</td><td><span class="pill no">tidak ada</span></td></tr>
+    <tr><td><b>Edward Wanandi</b></td><td>Partner <b>Palapa Ventures</b> (Palo Alto) · Chairman IDBC</td><td>info@palapaventures.com · fify@formcase.com</td><td><span class="pill no">tidak ada</span></td></tr>
+    <tr><td><b>Mohamad Krisna Sjarif</b></td><td>ex-Direktur PT Timah Tbk · Komisaris Independen Great Eastern Life Indonesia</td><td>—</td><td><span class="pill no">tidak ada</span></td></tr>
+    <tr><td><b>Ronnie Imbar</b></td><td>President Commissioner <b>PT Unirama Duta Niaga</b></td><td>situs unirama.id masih placeholder</td><td><span class="pill no">tidak ada</span></td></tr>
+    <tr><td><b>“Indra”</b></td><td>Tanpa nama belakang; klaim ex-Citibank, Coca-Cola, L’Oréal, P&amp;G, Mars — tidak ada profil cocok</td><td>—</td><td><span class="pill no">tidak dapat diverifikasi</span></td></tr>
+    <tr><td><b>Drs. Iskandar Ibrahim, M.M., M.H.</b></td><td>Brigjen Pol (Purn) · Kepala BNNP Jawa Barat (2015–2016)</td><td>—</td><td><span class="pill no">tidak ada</span></td></tr>
+    <tr><td><b>Prof. Ir. Roy H.M. Sembel, MBA, Ph.D</b></td><td>IPMI Distinguished Chair · ex-JFX, McKinsey, ABN AMRO</td><td>roy.sembel@ipmi.ac.id · info@ipmi.ac.id</td><td><span class="pill no">tidak ada</span></td></tr>
+  </table>
+  <div class="callout warn"><div class="t">Indikasi pencatutan nama</div>(a) klaim “20-member council” tapi hanya 9 nama ditampilkan; (b) tidak ada satu pun posting LinkedIn/IG tokoh tentang ARUS; (c) tidak ada jejak advisor/employee di LinkedIn; (d) tidak ada cross-endorsement di situs resmi SOMA/Vier/IPMI/Rumah Perubahan/Bahana/Great Eastern/Palapa/Unirama; (e) satu nama hanya “Indra”.</div>
+</section>
+
+<!-- ================= 10. ENTITAS & RELASI ================= -->
+<section id="s10">
+  <div class="sec-head"><div class="sec-num">10</div><h2>Entitas, Kepemilikan &amp; Relasi</h2></div>
+  <table>
+    <tr><th style="width:24%">Entitas</th><th>Detail</th></tr>
+    <tr><td class="k">arusworld.com · $ARUS</td><td>Domain 21-09-2026; token Ethereum <code>0x349f…7898</code> (7 Okt 2026); tidak ada badan hukum “ARUS WORLD” yang ditemukan publik.</td></tr>
+    <tr><td class="k">Enigma Ventures / Enventura</td><td>evn.co.id · Perum. Palem Ganda Asri Blok B No. 29, Karang Mulya, Cipondoh, Jakarta Barat 12345 · hallo@evn.co.id · LinkedIn /company/enventura</td></tr>
+    <tr><td class="k">Envio Logistics</td><td>envio.co.id · Jl. Puri Kembangan No. 57F, Kembangan Selatan, Jakbar 11610 · support@envio.co.id · PitchBook: <i>Out of Business</i> (2026)</td></tr>
+    <tr><td class="k">ButBetter</td><td>github.com/butbetter-id (org terkait Alif)</td></tr>
+    <tr><td class="k">GitHub org</td><td><code>arus-world</code> (smartcontract) · <code>enigma-id</code> · <code>env-io</code> · <code>butbetter-id</code></td></tr>
+  </table>
+  <h3>Peta Relasi (ringkas)</h3>
+  <div class="callout"><div class="t">Alur relasi</div>
+  <b>Alif Amri Suri</b> (founder Enigma Ventures / ex-CTO Envio) → org GitHub <code>arus-world</code> → situs <b>arusworld.com</b> → token <b>$ARUS</b> (deployer EOA 0xf075…eb73) → 7 wallet distribusi → 90% tim + 9,998% EOA 0x811FAd4F. <br>
+  <b>Badar Amri Suri</b> (adik) → frontend Envio/Enigma → kontributor repo. <br>
+  <b>Richard Cahyanto</b> → CEO Envio Logistics (entitas yang sama). <br>
+  <b>Dewan 11 nama</b> → diklaim di halaman leadership → <i>tidak ada bukti relasi kontrak/kepegawaian</i>.</div>
+</section>
+
+<!-- ================= 11. KLAIM vs FAKTA ================= -->
+<section id="s11">
+  <div class="sec-head"><div class="sec-num">11</div><h2>Matriks Klaim vs Fakta</h2></div>
+  <table>
+    <tr><th style="width:34%">Klaim (situs/CMC)</th><th>Fakta (bukti)</th><th style="width:12%">Status</th></tr>
+    <tr><td>“$5,35 B CAPEX · 1.920 MW · PPA sovereign”</td><td>Tidak ada akta/SPV/PPA/laporan keuangan; hanya narasi</td><td><span class="pill no">Tak terbukti</span></td></tr>
+    <tr><td>“21 M hard cap · zero minting”</td><td>Benar — ERC20 tanpa fungsi mint</td><td><span class="pill ok">Benar</span></td></tr>
+    <tr><td>“Auto-burn tiap 1 GWh”</td><td>0 burn; ARUSMilestoneBurn belum dideploy</td><td><span class="pill no">Belum jalan</span></td></tr>
+    <tr><td>“Verifiable IoT telemetry on-chain”</td><td>Tidak ada satu pun tx telemetri; “tx 0x8f…3a9” hanya teks</td><td><span class="pill no">Palsu/tak ada</span></td></tr>
+    <tr><td>“Admin multi-sig” (NatSpec)</td><td>1 EOA deployer (DEFAULT_ADMIN + PAUSER)</td><td><span class="pill no">Salah</span></td></tr>
+    <tr><td>“Programmatic vesting 12–24 bulan”</td><td>Tidak ada kontrak lock/vesting</td><td><span class="pill no">Tak ada</span></td></tr>
+    <tr><td>“Audited · legal opinion”</td><td>CertiK 23 Nov 2026 (token saja, semua acknowledged); legal belum ada</td><td><span class="pill mid">Sebagian</span></td></tr>
+    <tr><td>“Est. Value 105K $ARUS = Rp 1,879 B”</td><td>≈Rp 17.895/ARUS vs CMC $17.449 (±16.000×)</td><td><span class="pill no">Beda ekstrem</span></td></tr>
+    <tr><td>“Market cap $36,64 B · FDV $366,45 B”</td><td>Dari self-reported 2,1 jt; CMC resmi: circ 0, total 0</td><td><span class="pill mid">Self-reported</span></td></tr>
+    <tr><td>“11 dewan + Founding Council 20 kursi”</td><td>0 konfirmasi publik; 9 nama ditampilkan; 1 nama “Indra”</td><td><span class="pill no">Tak terkonfirmasi</span></td></tr>
+    <tr><td>“Founding Members 500 kursi eksklusif”</td><td>Form tanpa payment gateway, API tanpa validasi</td><td><span class="pill mid">Klaim pemasaran</span></td></tr>
+  </table>
+</section>
+
+<!-- ================= 12. KRONOLOGI ================= -->
+<section id="s12">
+  <div class="sec-head"><div class="sec-num">12</div><h2>Kronologi</h2></div>
+  <div class="tl">
+    <div class="ev"><span class="y">21 Sep 2026</span> <span class="c">— Domain <code>arusworld.com</code> diregistrasi</span></div>
+    <div class="ev"><span class="y">7 Okt 2026</span> <span class="c">— Token $ARUS dideploy (blok 26.138.496); mint 21 jt; distribusi ke 7 wallet</span></div>
+    <div class="ev"><span class="y">16 Okt 2026</span> <span class="c">— Terdaftar di CoinMarketCap (id 42608)</span></div>
+    <div class="ev"><span class="y">31 Okt 2026</span> <span class="c">— CMC <code>dateLaunched</code></span></div>
+    <div class="ev"><span class="y">18 Nov 2026</span> <span class="c">— WEEX deposit dibuka; harga ATL $775,77</span></div>
+    <div class="ev"><span class="y">19 Nov 2026</span> <span class="c">— Trading WEEX ARUS/USDT 07:00 UTC; posting FB “launch” (Kasali, Vier)</span></div>
+    <div class="ev"><span class="y">20 Nov 2026</span> <span class="c">— Withdraw WEEX dibuka</span></div>
+    <div class="ev"><span class="y">23 Nov 2026</span> <span class="c">— CertiK audit delivered; transfer mikro 55 ARUS mulai muncul</span></div>
+    <div class="ev"><span class="y">25 Nov 2026</span> <span class="c">— Artikel Mobee: audit &amp; legal opinion “Phase 1 belum selesai”</span></div>
+    <div class="ev"><span class="y">30 Nov 2026</span> <span class="c">— Transfer 24,9 ARUS</span></div>
+    <div class="ev"><span class="y">7 Des 2026</span> <span class="c">— 2.099.641,97 ARUS (9,998%) pindah dari wallet exchange ke EOA 0x811FAd4F…</span></div>
+    <div class="ev"><span class="y">9 Des 2026</span> <span class="c">— ATH $59.979,62</span></div>
+    <div class="ev"><span class="y">10 Des 2026</span> <span class="c">— Rentetan transfer kecil; UniV4 dust</span></div>
+    <div class="ev"><span class="y">21 Des 2026</span> <span class="c">— Laporan forensik ini (snapshot)</span></div>
+  </div>
+</section>
+
+<!-- ================= 13. RISIKO ================= -->
+<section id="s13">
+  <div class="sec-head"><div class="sec-num">13</div><h2>Penilaian Risiko</h2></div>
+  <p class="lede">Skala 0 (aman) – 10 (bahaya). Matriks: probabilitas 5 × dampak 5 → <b>HIGH</b>.</p>
+  <table>
+    <tr><th style="width:44%">Dimensi</th><th style="width:10%">Skor</th><th>Alasan</th></tr>
+    <tr><td>Transparansi &amp; bukti aset</td><td><b>9</b></td><td>Tanpa akta/SPV/PPA/FS</td></tr>
+    <tr><td>Likuiditas &amp; pasar</td><td><b>10</b></td><td>LP $0; hanya CEX tipis; wallet exchange dikuras</td></tr>
+    <tr><td>Konsentrasi kepemilikan</td><td><b>10</b></td><td>90% di 6 wallet + 9,998% di 1 EOA</td></tr>
+    <tr><td>Kontrak &amp; tata kelola</td><td><b>7</b></td><td>Kode OZ bersih, tapi admin 1 EOA · no lock · burn belum ada</td></tr>
+    <tr><td>Klaim vs fakta</td><td><b>9</b></td><td>Mcap self-reported; metrics fiktif; harga beda 16.000×</td></tr>
+    <tr><td>Kredibilitas tim</td><td><b>8</b></td><td>11 nama tanpa konfirmasi; operator asli tak tampil</td></tr>
+    <tr><td>Audit &amp; legal</td><td><b>8</b></td><td>CertiK terbatas; legal opinion belum ada; tanpa DMARC</td></tr>
+    <tr><td>Kepatuhan/operasional</td><td><b>6</b></td><td>Form tanpa validasi; API terbuka; CMS publik</td></tr>
+    <tr><td><b>Total</b></td><td><b>67/70</b></td><td><b>HIGH RISK</b> — rata-rata 8,4</td></tr>
+  </table>
+</section>
+
+<!-- ================= 14. KESIMPULAN ================= -->
+<section id="s14">
+  <div class="sec-head"><div class="sec-num">14</div><h2>Kesimpulan &amp; Opini</h2></div>
+  <div class="callout dark"><div class="t">Opini forensik</div>
+  <b>Berdasarkan bukti yang tersedia, ARUS WORLD memenuhi kriteria proyek “micro-cap berbasis kepercayaan” dengan indikasi ponzi-like:</b> proyek ±3 bulan, token tanpa likuiditas (LP $0, 41 holder, 90% di tim), harga &amp; kapitalisasi hanya dari self-reported supply, burn-engine belum dideploy, admin satu EOA, dan 11 nama besar tanpa satu pun konfirmasi. Klaim 1.920 MW / $5,35 B belum dapat diverifikasi.</div>
+  <ul>
+    <li>Kredibilitas klaim = rendah (bukti dokumen 0; on-chain hanya mendukung “supply tetap” dan “token ada”).</li>
+    <li>Risiko kehilangan modal tinggi bila investor membeli di harga CMC saat ini ($17.4 rb) — nilai wajar bersumber dari situs sendiri hanya ~$1,1.</li>
+    <li>Potensi “exit” terkonsentrasi: 1 EOA pengendali 9,998% supply + 6 wallet tim 90%.</li>
+  </ul>
+</section>
+
+<!-- ================= 15. REKOMENDASI ================= -->
+<section id="s15">
+  <div class="sec-head"><div class="sec-num">15</div><h2>Rekomendasi</h2></div>
+  <table>
+    <tr><th style="width:24%">Langkah</th><th>Detail</th></tr>
+    <tr><td class="k">Verifikasi tertulis</td><td>Kirim email/WA ke sekretariat 11 nama (Lampiran C): “Benarkah bergabung di Founding Council ARUS WORLD?” — mulai dari info@rumahperubahan.com / WA 0811-8008-009, roy.sembel@ipmi.ac.id, info@palapaventures.com, bav@bahana.co.id.</td></tr>
+    <tr><td class="k">Minta dokumen</td><td>Akta pendirian/SPV, PPA, laporan keuangan, laporan audit lengkap (bukan hanya ringkasan CertiK), legal opinion.</td></tr>
+    <tr><td class="k">Cek AHU/OSS</td><td>Pastikan badan hukum “PT ARUS …” dan siapa pengurusnya.</td></tr>
+    <tr><td class="k">Pantau on-chain</td><td>Holder 0x811F…; saldo 6 wallet tim; kemunculan kontrak burn/LP; event burn.</td></tr>
+    <tr><td class="k">Pantau pasar</td><td>Depth order book WEEX vs “market cap”; setiap kenaikan/penurunan ekstrem harga.</td></tr>
+    <tr><td class="k">Sebelum membeli</td><td>Hitung ulang kapitalisasi dengan supply on-chain (21 jt), bukan self-reported 2,1 jt.</td></tr>
+  </table>
+</section>
+
+<!-- ================= 16. BATASAN & SIGN-OFF ================= -->
+<section id="s16">
+  <div class="sec-head"><div class="sec-num">16</div><h2>Batasan, Disclaimer &amp; Sign-off</h2></div>
+  <ul>
+    <li><b>Batas bukti:</b> seluruh temuan berdasar sumber publik per 21 Des 2026; dapat berubah tanpa pemberitahuan.</li>
+    <li><b>Bukan nasihat investasi/legal</b>; kesamaan nama (homonym) mungkin terjadi pada subjek OSINT.</li>
+    <li><b>Tingkat keyakinan</b> dicantumkan per Key Judgment; “Tinggi” = data on-chain/dokumen terverifikasi; “Sedang” = inferensi dari ≥2 sumber publik.</li>
+    <li><b>Tidak ada</b> akses internal, data berbayar, brute force, atau peretasan dalam penyusunan laporan.</li>
+    <li><b>Klasifikasi:</b> INTERNAL — jangan dipublikasikan tanpa persetujuan.</li>
+  </ul>
+  <div class="sig">
+    <div><b>Prepared by</b>Analis OSINT &amp; Forensik On-Chain<br><span class="small">Cyber Guard Nusantara · 21 Des 2026</span></div>
+    <div><b>Reviewed by</b>Peer Reviewer<br><span class="small">QA Forensik</span></div>
+    <div><b>Approved by</b>Lead Investigator<br><span class="small">Intelligence Desk</span></div>
+  </div>
+</section>
+
+<!-- ================= LAMPIRAN A ================= -->
+<section id="s17">
+  <div class="sec-head"><div class="sec-num">A</div><h2>Lampiran A — Daftar Sumber</h2></div>
+  <ul class="small">
+    <li>arusworld.com · /about/leadership · /about/company · /whatper? (lihat /whitepaper, /tokenomics, /platform, /pipeline, /community, /resources)</li>
+    <li>etherscan.io/token/0x349fBA1E47aE5a4ba4D949D752DE0502737A7898 · ethplorer.io/address/0x349f…7898</li>
+    <li>JSON-RPC publik Ethereum: eth_call (totalSupply, hasRole, paused, balanceOf), eth_getCode, eth_getLogs</li>
+    <li>Factory DEX: Uniswap V2 0x5C69…aA6f · Uniswap V3 0x1F98…F984 · Sushi V2 0xC0AE…f2Ac · Sushi V3 0xbACE…C4F · Pancake V2 0x1097…B362 · ShibaSwap 0x1159…037c</li>
+    <li>dexscreener.com · geckoterminal.com · coinmarketcap.com/currencies/arus-world · api.coinmarketcap.com/data-api/v3/cryptocurrency/detail?slug=arus-world</li>
+    <li>skynet.certik.com/projects/arus-world · weex.com (announcement ARUS/USDT) · mobee.com (artikel 25 Nov 2026)</li>
+    <li>github.com/arus-world/smartcontract · github.com/enigma-id · github.com/env-io · api.github.com/users/AlifAmri · users/kuyaNgora · users/naufaldinta13 · users/andikaleonardosurya</li>
+    <li>linkedin.com/in/alifamri · /in/badaramrisuri · /in/richardcahyanto · /in/franky-y-0045b217 · /in/vier-abdul-jamal-309a8925b · /in/prof-roy-sembel-97203b86</li>
+    <li>instagram.com/alifamri · plurk.com/underdos · plurk.com/aqzee · web.archive.org (alifamri.com, stecyaulia.com)</li>
+    <li>soma-inc.com · viercorps.com · ipmi.ac.id · rumahperubahan.com · bahanaventura.com · palapaventures.com · unirama.id · greatasterniaga? (Great Eastern Life Indonesia) · 9gs.co · finngrace.ventures</li>
+    <li>id.wikipedia.org/wiki/Vier_Abdul_Jamal · publikasi ilmiah/ORCID Petrus Reinhard Golose (0000-0002-9952-7421)</li>
+  </ul>
+</section>
+
+<!-- ================= LAMPIRAN B ================= -->
+<section id="s18">
+  <div class="sec-head"><div class="sec-num">B</div><h2>Lampiran B — Glosarium</h2></div>
+  <table>
+    <tr><td class="k" style="width:22%">LP (Liquidity Provider)</td><td>Pihak/pool yang menyediakan likuiditas di DEX; tanpa LP, harga hanya terbentuk di order book CEX.</td></tr>
+    <tr><td class="k">Self-reported supply</td><td>Circulating supply yang diisi sendiri oleh proyek (tanpa verifikasi CMC); dasar market cap di halaman CMC.</td></tr>
+    <tr><td class="k">FDV</td><td>Fully Diluted Valuation = harga × total supply (di sini 21 jt × $17.449 ≈ $366 B).</td></tr>
+    <tr><td class="k">Burn</td><td>Pembakaran token (transfer ke 0x0/dEaD) — menurunkan supply.</td></tr>
+    <tr><td class="k">EOA / EIP-7702</td><td>Externally Owned Account (wallet biasa); EIP-7702 memberi kode delegasi pada EOA.</td></tr>
+    <tr><td class="k">Admiralty code</td><td>Peringkat reliabilitas (A–F) &amp; keandalan informasi (1–6): A1 = sangat dapat dipercaya.</td></tr>
+    <tr><td class="k">Ponzi-like</td><td>Pola imbal hasil bergantung pada dana peserta baru; di sini ditandai kombinasi: klaim besar, LP nol, supply tim >90%, harga self-reported.</td></tr>
+  </table>
+</section>
+
+<!-- ================= LAMPIRAN C ================= -->
+<section id="s19">
+  <div class="sec-head"><div class="sec-num">C</div><h2>Lampiran C — Kontak Verifikasi Leadership</h2></div>
+  <table>
+    <tr><th>Nama</th><th>Email publik</th><th>WA / Telp</th><th>Catatan</th></tr>
+    <tr><td>Rhenald Kasali</td><td>info@rumahperubahan.com</td><td><b>+62 811-8008-009</b> · (021) 845 90010 / 843 04570</td><td>Kontak resmi Rumah Perubahan (Jalan Mabes 2 No.5, Bekasi 17431)</td></tr>
+    <tr><td>Roy Sembel</td><td>roy.sembel@ipmi.ac.id · info@ipmi.ac.id</td><td>—</td><td>IPMI</td></tr>
+    <tr><td>Franky Yason</td><td>info@soma-inc.com</td><td>+60 5-526 3735 (Nine G)</td><td>SOMA Group; admin@9gs.co</td></tr>
+    <tr><td>Hafiz Arief</td><td>bav@bahana.co.id</td><td>0813 9977 6898</td><td>PT Bahana Artha Ventura</td></tr>
+    <tr><td>Edward Wanandi</td><td>info@palapaventures.com</td><td>—</td><td>IDBC: fify@formcase.com</td></tr>
+    <tr><td>Vier Abdul Jamal</td><td>form viercorps.com</td><td>0233-86602</td><td>Vier Corporation</td></tr>
+    <tr><td>Petrus Reinhard Golose</td><td>—</td><td>—</td><td>via BNN / STIK-PTIK</td></tr>
+    <tr><td>Mohamad Krisna Sjarif · Ronnie Imbar · Iskandar Ibrahim · “Indra”</td><td>—</td><td>—</td><td>belum ada kontak publik</td></tr>
+  </table>
+  <p class="small">Catatan: kontak organisasi (bukan data pribadi) — digunakan untuk verifikasi apakah nama benar-benar di “Founding Council” ARUS WORLD.</p>
+</section>
+
+</main>
+</div>
+
+<footer class="credit">CGN-2026-ARUS-001 · Laporan Forensik OSINT ARUS WORLD · v2.0 · 21 Des 2026 · Klasifikasi INTERNAL — Cyber Guard Nusantara. Disusun dari sumber publik: Ethereum RPC, Etherscan, Ethplorer, factory DEX, CoinMarketCap API, CertiK Skynet, WEEX, GitHub, LinkedIn, Plurk, Wayback Machine.</footer>
+<button class="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Ke atas</button>
+
+<script>
+const links=[...document.querySelectorAll('.side a')];
+const tops=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+const pg=document.getElementById('pg');
+function onScroll(){
+  const st=window.scrollY||document.documentElement.scrollTop;
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  pg.style.width=(h>0?(st/h)*100:0)+'%';
+  let idx=0;
+  tops.forEach((el,i)=>{ if(el && el.getBoundingClientRect().top<=140) idx=i; });
+  links.forEach((a,i)=>a.classList.toggle('on',i===idx));
+}
+window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+</script>
+</body>
+</html>
